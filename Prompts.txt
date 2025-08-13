@@ -1,0 +1,41 @@
+Prompts:
+
+Generate a small Node.js error module for authentication and authorization with these requirements:
+- Create error classes: AuthError (401), InvalidCredentialsError (401), TokenInvalidError (401), TokenExpiredError (401), and ForbiddenError (403).
+- Each class should extend the Error object, a default message, and an HTTP `status` property.
+- These errors should be reusable across the authentication service for clean exception handling.
+- Export all error classes from a single file.
+
+
+  Tokenservice
+- Provide a constructor that accepts: accessSecret, refreshSecret, accessTtl, refreshTtl.
+- Implement method `issueTokens(payload)` that issues both an access token and a refresh token, each with a unique `jti` (UUID), containing fields: `sub` (user ID), and `roles` (array of roles).
+- Implement `verifyAccess(token)` and `verifyRefresh(token)` methods that validate tokens, check expiration, and throw typed errors (`TokenInvalidError`, `TokenExpiredError`) when invalid.
+- Maintain an in-memory blacklist by `jti` to support logout, with method `revokeByJti(jti)`.
+- Implement `rotateAccess(refreshToken)` to validate a refresh token and issue a new access token with a new `jti`.
+- Follow security best practices (short access TTL, longer refresh TTL).
+
+Create a simple in-memory UserRepository for demonstration purposes:
+- Store at least two demo users: one with role ["USER"] and one with role ["ADMIN", "USER"].
+- Passwords should be securely hashed using bcrypt.
+- Expose asynchronous methods: findByUsername(username) and findById(id).
+
+Write an Express middleware factory function `authorize(requiredRoles)` that:
+- Reads the Bearer access token from the `Authorization` header.
+- Validates the token via an injected AuthService instance (`req.services.auth`).
+- Checks that the user's roles include all requiredRoles; respond with 403 if not.
+- Attaches `req.user` with { id, roles } for downstream handlers.
+- Respond with JSON error messages for 401 (missing/invalid token) and 403 (insufficient role).
+- Keep it reusable and concise.
+
+
+Write a Node.js script `demo-usage.js` that demonstrates:
+1. Logging in as the "admin" user and printing the returned user object and truncated access token.
+2. Validating the access token and printing claims.
+3. Performing a role-based authorization check for ["ADMIN"].
+4. Logging out (blacklisting the token).
+5. Trying to validate the logged-out token (should fail).
+6. Rotating a new access token using the refresh token and printing its new `jti`.
+Use async/await and console.log for output. Handle errors gracefully and print the error message when something fails.
+
+
